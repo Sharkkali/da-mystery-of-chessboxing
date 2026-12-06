@@ -278,13 +278,15 @@ function plUpdate() {
 function plPlay(i) {
   plIdx = ((i % PLAYLIST.length) + PLAYLIST.length) % PLAYLIST.length;
   plAudio.src = PLAYLIST[plIdx].src;
-  plAudio.play().then(() => { plPlaying = true; }).catch(() => { plPlaying = false; });
+  plAudio.play().then(() => { plPlaying = true; plErr = 0; }).catch(() => { plPlaying = false; });
   plUpdate();
 }
 function plPause() { if (plPlaying) { plAudio.pause(); plPlaying = false; plUpdate(); } }
 function plNext() { plPlay(plIdx + 1); }
 function plPrev() { plPlay(plIdx - 1); }
 plAudio.addEventListener('ended', () => plNext());
+let plErr = 0;
+plAudio.addEventListener('error', () => { if (++plErr < PLAYLIST.length) plNext(); });
 plRenderList(); plUpdate();
 
 /* ---------- moteur d'échecs ---------- */
