@@ -18,11 +18,15 @@ gh release create integrale \
 
 DIR="sounds/Wu-Tang Clan - Integrale - Mp3 Full Albumz - 256 kbps - By FonFo"
 echo "==> Upload des MP3 de l'intégrale comme assets de la release"
+# gh < 2.63 n'a pas --name : on upload via un lien symbolique portant le nom d'asset voulu
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
 find "$DIR" -type f -name '*.mp3' | sort | while IFS= read -r f; do
   rel="${f#sounds/}"
   asset="${rel//\//__}"
   echo "    $asset"
-  gh release upload integrale "$f" --name "$asset" --clobber
+  ln -s "$(pwd)/$f" "$TMP/$asset"
+  gh release upload integrale "$TMP/$asset" --clobber
 done
 
 echo "==> OK"
