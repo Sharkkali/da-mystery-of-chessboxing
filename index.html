@@ -181,7 +181,8 @@
 <div id="inviteModal">
   <div id="inviteCard">
     <img src="2502-Wu-Tang-6.webp" alt="Wu-Tang">
-    <h3>DA MYSTERY OF CHESSBOXIN</h3>
+    <h3>DA MYSTERY OF CHESSBOXING</h3>
+    <p style="color:#d4af37;letter-spacing:3px;font-size:14px;margin-top:2px">🎶 ( Spielen Sie ! )</p>
     <p>Envoie ce code à ton ami — il rejoint ta partie :</p>
     <div id="inviteCode">------</div>
     <div class="btns">
@@ -552,8 +553,15 @@ function showInvite(code) {
 }
 function closeInvite() { document.getElementById('inviteModal').style.display = 'none'; }
 function inviteLink() { return location.href.split('?')[0] + '?join=' + currentCode; }
+function inviteText() {
+  return '⚔️ DA MYSTERY OF CHESSBOXING — 🎶 ( Spielen Sie ! )\n\n'
+    + '🎮 Rejoins ma partie d\'échecs en ligne Wu-Tang :\n\n'
+    + '🔑 Code : ' + currentCode + '\n'
+    + '🔗 Lien direct : ' + inviteLink() + '\n\n'
+    + '👉 Ouvre le lien dans ton navigateur (Safari/Chrome) — la partie démarre toute seule ♟️';
+}
 function copyInvite() {
-  const txt = '⚔ Rejoins ma partie Da Mystery of Chessboxin !\nCode : ' + currentCode + '\n' + inviteLink();
+  const txt = inviteText();
   const done = () => { document.getElementById('copiedMsg').textContent = '✔ Invitation copiée !'; };
   if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
   else fallbackCopy(txt, done);
@@ -565,13 +573,12 @@ function fallbackCopy(txt, done) {
   ta.remove();
 }
 function shareInvite() {
-  const data = { title: 'Da Mystery of Chessboxin', text: '⚔ Rejoins ma partie ! Code : ' + currentCode, url: inviteLink() };
+  const data = { title: 'da mystery of chessboxing (Spielen Sie)', text: inviteText(), url: inviteLink() };
   if (navigator.share) navigator.share(data).catch(() => copyInvite());
   else copyInvite();
 }
 function shareWhatsApp() {
-  const txt = '⚔ Rejoins ma partie Da Mystery of Chessboxin !\nCode : ' + currentCode + '\n' + inviteLink();
-  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+  window.open('https://wa.me/?text=' + encodeURIComponent(inviteText()), '_blank');
 }
 
 function hostGame() {
