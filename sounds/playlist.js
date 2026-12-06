@@ -1,5 +1,5 @@
 // Playlist WU CHESS
-// Morceaux de l Intégrale servis via la release GitHub « integrale » (les espaces des noms de fichiers deviennent des points côté GitHub).
+// Morceaux de l Intégrale servis via la release GitHub « integrale » (URL exactes de l API).
 // Les 4 sons à la racine de sounds/ restent embarqués dans le dépôt.
 const PLAYLIST = [
   {
@@ -8,7 +8,7 @@ const PLAYLIST = [
   },
   {
     "title": "06 - Da Mystery of Chessboxin'",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__06.-.Da.Mystery.of.Chessboxin'.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__06.-.Da.Mystery.of.Chessboxin.mp3"
   },
   {
     "title": "beat",
@@ -24,55 +24,55 @@ const PLAYLIST = [
   },
   {
     "title": "01 - Bring Da Ruckus",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__01.-.Bring.Da.Ruckus.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__01.-.Bring.Da.Ruckus.mp3"
   },
   {
     "title": "02 - Shame on a Nigga",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__02.-.Shame.on.a.Nigga.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__02.-.Shame.on.a.Nigga.mp3"
   },
   {
     "title": "03 - Clan in da Front",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__03.-.Clan.in.da.Front.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__03.-.Clan.in.da.Front.mp3"
   },
   {
     "title": "04 - Wu-Tang_7th Chamber",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__04.-.Wu-Tang_7th.Chamber.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__04.-.Wu-Tang_7th.Chamber.mp3"
   },
   {
     "title": "05 - Can it be so Simple",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__05.-.Can.it.be.so.Simple.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__05.-.Can.it.be.so.Simple.mp3"
   },
   {
     "title": "07 - Wu-Tang Clan Ain't Nuthing ta F' Wit",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__07.-.Wu-Tang.Clan.Ain't.Nuthing.ta.F'.Wit.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__07.-.Wu-Tang.Clan.Ain.t.Nuthing.ta.F.Wit.mp3"
   },
   {
     "title": "08 - C.R.E.A.M",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__08.-.C.R.E.A.M.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__08.-.C.R.E.A.M.mp3"
   },
   {
     "title": "09 - Method Man",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__09.-.Method.Man.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__09.-.Method.Man.mp3"
   },
   {
     "title": "10 - Protect Ya Neck",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__10.-.Protect.Ya.Neck.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__10.-.Protect.Ya.Neck.mp3"
   },
   {
     "title": "11 - Tearz",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__11.-.Tearz.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__11.-.Tearz.mp3"
   },
   {
     "title": "12 - Wu-Tang_7th Chamber Part II",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__12.-.Wu-Tang_7th.Chamber.Part.II.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__12.-.Wu-Tang_7th.Chamber.Part.II.mp3"
   },
   {
     "title": "13 - Method Man (Remix) Skunk Mix",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__13.-.Method.Man.(Remix).Skunk.Mix.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__13.-.Method.Man.Remix.Skunk.Mix.mp3"
   },
   {
     "title": "14 - Conclusion",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.(36.Chambers)__14.-.Conclusion.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1993.-.Wu-Tang.Clan.-.Enter.the.Wu-Tang.36.Chambers.__14.-.Conclusion.mp3"
   },
   {
     "title": "01 - Wu-Revolution",
@@ -116,7 +116,7 @@ const PLAYLIST = [
   },
   {
     "title": "11 - It's Yourz",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1997.-.Wu-Tang.Clan.-.Wu-Tang.Forever__Disc.one__11.-.It's.Yourz.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__1997.-.Wu-Tang.Clan.-.Wu-Tang.Forever__Disc.one__11.-.It.s.Yourz.mp3"
   },
   {
     "title": "01 - Intro",
@@ -188,7 +188,7 @@ const PLAYLIST = [
   },
   {
     "title": "02 - Careful (Click, Click)",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__2000.-.Wu-Tang.Clan.-.The.W__02.-.Careful.(Click%2C.Click).mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__2000.-.Wu-Tang.Clan.-.The.W__02.-.Careful.Click.Click.mp3"
   },
   {
     "title": "03 - Hollow Bones",
@@ -208,7 +208,7 @@ const PLAYLIST = [
   },
   {
     "title": "07 - Protect Ya Neck (The JumpsOff)",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__2000.-.Wu-Tang.Clan.-.The.W__07.-.Protect.Ya.Neck.(The.JumpsOff).mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__2000.-.Wu-Tang.Clan.-.The.W__07.-.Protect.Ya.Neck.The.JumpsOff.mp3"
   },
   {
     "title": "08 - Let My Niggas Live",
@@ -220,7 +220,7 @@ const PLAYLIST = [
   },
   {
     "title": "10 - Do You Really (Thang, Thang)",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__2000.-.Wu-Tang.Clan.-.The.W__10.-.Do.You.Really.(Thang%2C.Thang).mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__2000.-.Wu-Tang.Clan.-.The.W__10.-.Do.You.Really.Thang.Thang.mp3"
   },
   {
     "title": "11 - The Monument",
@@ -260,7 +260,7 @@ const PLAYLIST = [
   },
   {
     "title": "07 - Y'all Been Warned",
-    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__2001.-.Wu-Tang.Clan.-.Iron.Flag__07.-.Y'all.Been.Warned.mp3"
+    "src": "https://github.com/Sharkkali/da-mystery-of-chessboxing/releases/download/integrale/Wu-Tang.Clan.-.Integrale.-.Mp3.Full.Albumz.-.256.kbps.-.By.FonFo__2001.-.Wu-Tang.Clan.-.Iron.Flag__07.-.Y.all.Been.Warned.mp3"
   },
   {
     "title": "08 - Babies",
