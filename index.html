@@ -5,6 +5,7 @@
 <title>WU CHESS — en ligne</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="sounds/playlist.js"></script>
+<script src="openings.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -30,8 +31,8 @@
 
   /* --- menu --- */
   #menu { text-align: center; padding: 14px; }
-  #hero { width: 300px; max-width: 80vw; border: 3px solid #d4af37; border-radius: 10px;
-          box-shadow: 0 0 30px rgba(212,175,55,.35); }
+  #hero { width: 340px; max-width: 85vw; border: 3px solid #d4af37; border-radius: 10px;
+          box-shadow: 0 0 40px rgba(212,175,55,.5), 0 8px 24px rgba(0,0,0,.6); }
   #menu .btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; align-items: center; }
   button {
     background: #1c1c1c; color: #eee; border: 1px solid #d4af37;
@@ -39,6 +40,7 @@
     font-family: Georgia, serif; min-width: 280px;
   }
   button:hover { background: #d4af37; color: #000; }
+  .lvlBtn.on { background: #d4af37; color: #000; font-weight: bold; }
   #joinRow { display: none; gap: 8px; align-items: center; margin-top: 10px; }
   #joinRow input {
     background: #000; color: #d4af37; border: 1px solid #d4af37; border-radius: 6px;
@@ -71,6 +73,13 @@
     display: grid; grid-template-columns: repeat(8, 72px); grid-template-rows: repeat(8, 72px);
     border: 6px solid #5a3a1a; outline: 2px solid #d4af37;
     box-shadow: 0 0 30px rgba(212,175,55,0.3); user-select: none;
+  }
+  @media (max-width: 700px) {
+    #board { grid-template-columns: repeat(8, 11vw); grid-template-rows: repeat(8, 11vw); }
+    .sq { width: 11vw; height: 11vw; }
+    .sq img { width: 9vw !important; height: 9vw !important; }
+    h1 { font-size: 22px; letter-spacing: 4px; }
+    #side { width: 92vw; }
   }
   .sq { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center;
         cursor: pointer; position: relative; }
@@ -129,10 +138,20 @@
 
 <!-- ================= MENU ================= -->
 <div id="menu">
-  <img id="hero" src="wu-tang-clan-group-portrait.webp" alt="Wu-Tang Clan">
+  <img id="hero" src="hero-chessboard.jpeg" alt="Échiquier Wu-Tang Clan — Da Mystery of Chessboxing">
   <div class="btns">
     <button onclick="startLocal('2j')">⚔ 2 joueurs (local)</button>
-    <button onclick="startLocal('ia')">🤖 Contre l'IA</button>
+    <div id="iaLevelRow" style="display:none;flex-direction:column;gap:6px;align-items:center;margin:4px 0;">
+      <label style="color:#d4af37;font-size:13px;letter-spacing:2px;">NIVEAU DE L'IA</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+        <button class="lvlBtn" data-lvl="1" onclick="setIALevel(1)" style="min-width:0;padding:6px 12px;font-size:12px;">😌 Facile</button>
+        <button class="lvlBtn on" data-lvl="2" onclick="setIALevel(2)" style="min-width:0;padding:6px 12px;font-size:12px;">🙂 Moyen</button>
+        <button class="lvlBtn" data-lvl="3" onclick="setIALevel(3)" style="min-width:0;padding:6px 12px;font-size:12px;">😤 Difficile</button>
+        <button class="lvlBtn" data-lvl="4" onclick="setIALevel(4)" style="min-width:0;padding:6px 12px;font-size:12px;">💀 Expert</button>
+      </div>
+    </div>
+    <button id="iaBtn" onclick="startLocal('ia')">🤖 Contre l'IA <span id="iaLvlLabel" style="color:#d4af37;font-size:12px;">(Moyen)</span></button>
+    <button onclick="toggleIA()" style="min-width:280px;font-size:12px;padding:6px 22px;opacity:.8;">⚙️ Changer le niveau de l'IA…</button>
     <button onclick="hostGame()">🌐 Héberger une partie en ligne</button>
     <button onclick="toggleJoin()">🔑 Rejoindre avec un code</button>
     <div id="joinRow">
@@ -165,6 +184,7 @@
   <div id="board"></div>
   <div id="side">
     <div id="status"></div>
+    <div id="openingName" style="font-size:12px;color:#8ab4f8;text-align:center;min-height:16px;font-style:italic;"></div>
     <div id="netStatus"></div>
     <div class="row">
       <button onclick="toggleMusic()" id="musicBtn">🔊 Musique</button>
@@ -172,6 +192,15 @@
       <button onclick="backToMenu()">☰ Menu</button>
     </div>
     <div id="moves"></div>
+    <!-- chat multijoueur -->
+    <div id="chatBox" style="display:none;">
+      <div id="chatTitle" style="color:#d4af37;font-size:12px;letter-spacing:2px;margin-bottom:4px;">💬 CHAT</div>
+      <div id="chatMsgs" style="height:100px;overflow-y:auto;background:#0a0a0a;border:1px solid #444;border-radius:6px;padding:6px;font-family:monospace;font-size:12px;color:#bbb;margin-bottom:6px;"></div>
+      <div class="row">
+        <input id="chatInput" placeholder="Message..." style="flex:3;background:#000;color:#eee;border:1px solid #d4af37;border-radius:6px;padding:7px;font-family:monospace;font-size:12px;min-width:0;" onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()" style="flex:1;min-width:0;padding:7px;font-size:12px;">📤</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -180,7 +209,7 @@
 <!-- ================= INVITATION ================= -->
 <div id="inviteModal">
   <div id="inviteCard">
-    <img src="2502-Wu-Tang-6.webp" alt="Wu-Tang">
+    <img src="hero-chessboard.jpeg" alt="Échiquier Wu-Tang — Da Mystery of Chessboxing">
     <h3>DA MYSTERY OF CHESSBOXING</h3>
     <p style="color:#d4af37;letter-spacing:3px;font-size:14px;margin-top:2px">🎶 ( Spielen Sie ! )</p>
     <p>Envoie ce code à ton ami — il rejoint ta partie :</p>
@@ -205,8 +234,8 @@ const netStatusEl = document.getElementById('netStatus');
 
 /* fond en mosaïque : images locales du dossier */
 (function makeBg() {
-  const imgs = ['wu-tang-clan-group-portrait.webp', '2502-Wu-Tang-6.webp', '3000.webp',
-                'logo.jpg', 'blink.gif', 'wu-tang-clan-group-portrait.webp', '3000.webp', '2502-Wu-Tang-6.webp'];
+  const imgs = ['hero-chessboard.jpeg', 'wu-tang-clan-group-portrait.webp', '2502-Wu-Tang-6.webp', '3000.webp',
+                'logo.jpg', 'blink.gif', 'hero-chessboard.jpeg', 'wu-tang-clan-group-portrait.webp', '3000.webp', '2502-Wu-Tang-6.webp'];
   const bg = document.getElementById('bgimg');
   for (let i = 0; i < 40; i++) {
     const t = document.createElement('div');
@@ -225,6 +254,7 @@ const VAL = { p:1, n:3, b:3, r:5, q:9, k:0 };
 
 let board, turn, selected, legalCache, lastMove, history, gameOver;
 let mode = '2j', myColor = 'w';
+let iaLevel = 2; // niveau de l'IA : 1=facile, 2=moyen, 3=difficile, 4=expert
 let peer = null, conn = null, online = false, currentCode = '';
 
 /* ---------- sons ---------- */
@@ -383,9 +413,9 @@ function allLegalMoves(c) {
 }
 function algebraic(m, piece, captured) {
   const files = 'abcdefgh';
-  return (piece.t.toUpperCase() === 'P' ? '' : piece.t.toUpperCase())
-    + files[m.from.f] + (8 - m.from.r) + (captured ? 'x' : '-')
-    + files[m.to.f] + (8 - m.to.r);
+  const p = piece.t.toUpperCase() === 'P' ? '' : piece.t.toUpperCase();
+  const cap = captured ? 'x' : '';
+  return p + cap + ' ' + files[m.from.f] + (8 - m.from.r) + '-' + files[m.to.f] + (8 - m.to.r);
 }
 function applyMove(m, remote = false) {
   const piece = board[m.from.r][m.from.f];
@@ -410,9 +440,18 @@ function applyMove(m, remote = false) {
   } else {
     setStatus('Trait aux ' + (turn === 'w' ? 'Blancs' : 'Noirs') + (check ? ' — ÉCHEC !' : ''));
     if (check) sfx('check');
-    if (mode === 'ia' && turn === 'b' && !gameOver) setTimeout(aiMove, 350);
+    if (mode === 'ia' && turn === 'b' && !gameOver) setTimeout(aiMove, iaLevel >= 3 ? 500 : 350);
   }
   if (!remote) sfx(captured ? 'capture' : 'move');
+  updateOpeningName();
+}
+function updateOpeningName() {
+  const el = document.getElementById('openingName');
+  if (!el) return;
+  if (history.length === 0) { el.textContent = ''; return; }
+  const op = findOpening(history);
+  if (op) el.textContent = '📖 ' + op.e + ' — ' + op.n;
+  else el.textContent = '📖 Position libre';
 }
 function setStatus(s) { statusEl.textContent = s; }
 function showOverlay(txt) {
@@ -422,14 +461,39 @@ function showOverlay(txt) {
 function hideOverlay() { document.getElementById('overlay').style.display = 'none'; }
 
 /* ---------- IA ---------- */
+/* Tables d'évaluation positionnelle (du point de vue des Blancs) */
+const PST = {
+  p: [0,0,0,0,0,0,0,0, 5,10,10,-20,-20,10,10,5, 5,-5,-10,0,0,-10,-5,5, 0,0,0,20,20,0,0,0,
+      5,5,10,25,25,10,5,5, 10,10,20,30,30,20,10,10, 50,50,50,50,50,50,50,50, 0,0,0,0,0,0,0,0],
+  n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,5,5,0,-20,-40, -30,5,10,15,15,10,5,-30,
+      -30,0,15,20,20,15,0,-30, -30,5,15,20,20,15,5,-30, -30,0,10,15,15,10,0,-30,
+      -40,-20,0,0,0,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+  b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,5,0,0,0,0,5,-10, -10,10,10,10,10,10,10,-10,
+      -10,0,10,10,10,10,0,-10, -10,5,5,10,10,5,5,-10, -10,0,5,10,10,5,0,-10,
+      -10,0,0,0,0,0,0,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+  r: [0,0,0,5,5,0,0,0, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5,
+      -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 5,10,10,10,10,10,10,5, 0,0,0,0,0,0,0,0],
+  q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,5,0,0,0,0,-10, -10,5,5,5,5,5,0,-10,
+      -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,0,5,5,5,5,0,-10,
+      -10,0,0,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+  k: [20,30,10,0,0,10,30,20, 20,20,0,0,0,0,20,20, 10,10,0,0,0,0,10,10,
+      -10,-20,-20,-20,-20,-20,-20,-10, -20,-30,-30,-40,-40,-30,-30,-20,
+      -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30]
+};
 function evaluate(b) {
   let s = 0;
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
     const p = b[r][f];
-    if (p) s += (p.c === 'w' ? 1 : -1) * VAL[p.t];
+    if (p) {
+      const idx = r * 8 + f;
+      const pst = p.c === 'w' ? PST[p.t][idx] : -PST[p.t][63 - idx];
+      s += (p.c === 'w' ? 1 : -1) * (VAL[p.t] * 10 + pst);
+    }
   }
   return s;
 }
+/* Profondeur de recherche selon le niveau choisi */
+const IA_DEPTH = { 1: 1, 2: 2, 3: 3, 4: 4 };
 function minimax(b, depth, alpha, beta, maximizing) {
   if (depth === 0) return evaluate(b);
   const c = maximizing ? 'w' : 'b';
@@ -441,24 +505,28 @@ function minimax(b, depth, alpha, beta, maximizing) {
         nb[m.r][m.f] = nb[r][f]; nb[r][f] = null;
         if (!isInCheck(c, nb)) moves.push({ to: m, nb });
       }
-  if (!moves.length) return isInCheck(c, b) ? (maximizing ? -999 : 999) : 0;
+  if (!moves.length) return isInCheck(c, b) ? (maximizing ? -99999 - depth : 99999 + depth) : 0;
   if (maximizing) {
     let best = -Infinity;
-    for (const m of moves) { best = Math.max(best, minimax(m.nb, depth - 1, alpha, beta, false)); alpha = Math.max(alpha, best); }
+    for (const m of moves) { best = Math.max(best, minimax(m.nb, depth - 1, alpha, beta, false)); alpha = Math.max(alpha, best); if (beta <= alpha) break; }
     return best;
   }
   let best = Infinity;
-  for (const m of moves) { best = Math.min(best, minimax(m.nb, depth - 1, alpha, beta, true)); beta = Math.min(beta, best); }
+  for (const m of moves) { best = Math.min(best, minimax(m.nb, depth - 1, alpha, beta, true)); beta = Math.min(beta, best); if (beta <= alpha) break; }
   return best;
 }
 function aiMove() {
   if (gameOver) return;
+  const depth = IA_DEPTH[iaLevel] || 2;
   const moves = allLegalMoves('b');
+  if (!moves.length) return;
   let best = -Infinity, bestMoves = [];
   for (const m of moves) {
     const nb = board.map(row => row.map(x => x ? { ...x } : null));
     nb[m.to.r][m.to.f] = nb[m.from.r][m.from.f]; nb[m.from.r][m.from.f] = null;
-    const s = minimax(nb, 2, -Infinity, Infinity, true);
+    let s = minimax(nb, depth - 1, -Infinity, Infinity, true);
+    /* Niveau facile : ajouter un peu d'aléatoire pour weaken l'IA */
+    if (iaLevel === 1) s += (Math.random() - 0.5) * 40;
     if (s > best) { best = s; bestMoves = [m]; } else if (s === best) bestMoves.push(m);
   }
   if (bestMoves.length) applyMove(bestMoves[Math.floor(Math.random() * bestMoves.length)]);
@@ -476,6 +544,22 @@ function render() {
     if (lastMove && ((lastMove.from.r === r && lastMove.from.f === f) || (lastMove.to.r === r && lastMove.to.f === f)))
       sq.classList.add('last');
     if (checkPos && checkPos.r === r && checkPos.f === f) sq.classList.add('check');
+    /* coordonnées : chiffres à gauche, lettres en bas */
+    const files = 'abcdefgh';
+    if (f === 0) {
+      const lbl = document.createElement('span');
+      lbl.textContent = 8 - r;
+      lbl.style.cssText = 'position:absolute;top:2px;left:3px;font-size:10px;font-weight:bold;opacity:.7;pointer-events:none;' +
+        ((r + f) % 2 ? 'color:#f0d9b5' : 'color:#b58863');
+      sq.appendChild(lbl);
+    }
+    if (r === 7) {
+      const lbl = document.createElement('span');
+      lbl.textContent = files[f];
+      lbl.style.cssText = 'position:absolute;bottom:1px;right:3px;font-size:10px;font-weight:bold;opacity:.7;pointer-events:none;' +
+        ((r + f) % 2 ? 'color:#f0d9b5' : 'color:#b58863');
+      sq.appendChild(lbl);
+    }
     const p = board[r][f];
     if (p) {
       const img = document.createElement('img');
@@ -512,16 +596,36 @@ function reset() {
   turn = 'w'; selected = null; legalCache = []; lastMove = null;
   history = []; gameOver = false;
   movesEl.innerHTML = '';
+  const opEl = document.getElementById('openingName');
+  if (opEl) opEl.textContent = '';
   hideOverlay();
   render();
   setStatus('Trait aux Blancs');
   if (online && conn && conn.open && mode === 'host') conn.send({ t: 'reset' });
 }
+function toggleIA() {
+  const row = document.getElementById('iaLevelRow');
+  row.style.display = row.style.display === 'flex' ? 'none' : 'flex';
+}
+function setIALevel(lvl) {
+  iaLevel = lvl;
+  const names = { 1: '😌 Facile', 2: '🙂 Moyen', 3: '😤 Difficile', 4: '💀 Expert' };
+  document.querySelectorAll('.lvlBtn').forEach(b => {
+    b.classList.toggle('on', parseInt(b.dataset.lvl) === lvl);
+  });
+  const lbl = document.getElementById('iaLvlLabel');
+  if (lbl) lbl.textContent = '(' + names[lvl].split(' ')[1] + ')';
+}
 function startLocal(m) {
   mode = m; online = false; myColor = 'w';
   document.getElementById('menu').style.display = 'none';
   document.getElementById('game').style.display = 'flex';
-  netStatusEl.textContent = m === 'ia' ? "Mode : contre l'IA" : 'Mode : 2 joueurs local';
+  if (m === 'ia') {
+    const names = { 1: '😌 Facile', 2: '🙂 Moyen', 3: '😤 Difficile', 4: '💀 Expert' };
+    netStatusEl.textContent = 'Mode : contre l\'IA — niveau ' + names[iaLevel];
+  } else {
+    netStatusEl.textContent = 'Mode : 2 joueurs local';
+  }
   startMusic();
   reset();
 }
@@ -530,6 +634,8 @@ function backToMenu() {
   document.getElementById('game').style.display = 'none';
   document.getElementById('menu').style.display = 'block';
   document.getElementById('netInfo').textContent = '';
+  const c = document.getElementById('chatBox');
+  if (c) c.style.display = 'none';
   startMusic();   // la musique tourne toujours dans le menu
 }
 
@@ -598,6 +704,7 @@ function hostGame() {
         document.getElementById('menu').style.display = 'none';
         document.getElementById('game').style.display = 'flex';
         netStatus('🌐 En ligne — code ' + code + '\nTu joues les Blancs ♔');
+        showChat();
         reset();
       });
     });
@@ -622,6 +729,7 @@ function joinGame() {
       document.getElementById('game').style.display = 'flex';
       netInfo('');
       netStatus('🌐 En ligne — partie ' + code + '\nTu joues les Noirs ♚');
+      showChat();
       conn.send({ t: 'hi' });
       reset();
     });
@@ -642,9 +750,34 @@ function setupConn() {
     } else if (d.t === 'reset') {
       initBoard(); turn = 'w'; selected = null; legalCache = []; lastMove = null;
       history = []; gameOver = false; hideOverlay(); render(); setStatus('Trait aux Blancs');
+    } else if (d.t === 'chat' && d.msg) {
+      addChatMsg(d.msg, false);
     }
   });
   conn.on('close', () => { online = false; netStatus('⚠ Adversaire parti.'); setStatus('Adversaire déconnecté'); });
+}
+
+/* ---------- CHAT ---------- */
+function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  addChatMsg(msg, true);
+  if (online && conn && conn.open) conn.send({ t: 'chat', msg: msg });
+}
+function addChatMsg(msg, mine) {
+  const box = document.getElementById('chatMsgs');
+  if (!box) return;
+  const div = document.createElement('div');
+  div.style.cssText = 'margin-bottom:3px;' + (mine ? 'color:#d4af37;text-align:right;' : 'color:#8ab4f8;');
+  div.textContent = (mine ? 'Moi: ' : 'Lui: ') + msg;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function showChat() {
+  const c = document.getElementById('chatBox');
+  if (c) c.style.display = online ? 'block' : 'none';
 }
 function closeNet() {
   online = false;
