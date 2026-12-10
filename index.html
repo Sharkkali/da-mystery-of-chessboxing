@@ -235,8 +235,8 @@ const boardEl = document.getElementById('board');
 const statusEl = document.getElementById('status');
 const movesEl = document.getElementById('moves');
 const netStatusEl = document.getElementById('netStatus');
-evalBarEl = document.getElementById('evalBar');
-explorerEl = document.getElementById('explorerStats');
+var evalBarEl = document.getElementById('evalBar');
+var explorerEl = document.getElementById('explorerStats');
 
 /* fond en mosaïque : images locales du dossier */
 (function makeBg() {
@@ -388,7 +388,6 @@ function updateOpeningName() {
 }
 
 /* ---------- Cloud Eval + Opening Explorer (Lichess) ---------- */
-let evalBarEl = null, explorerEl = null;
 async function refreshEvalAndExplorer() {
   const fen = engineFen();
   if (!fen) return;
