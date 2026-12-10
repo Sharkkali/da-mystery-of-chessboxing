@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WU CHESS — en ligne</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="chess-global.js"></script>
 <script src="sounds/playlist.js"></script>
 <script src="openings-lichess.js"></script>
 <style>
@@ -770,19 +771,13 @@ function shareWhatsApp() {
   if (q && q.length === 6) { $('codeInput').value = q.toUpperCase(); toggleJoin(); joinGame(); }
 })();
 
-/* ---------- boot : charge chess.js puis démarre ---------- */
+/* ---------- boot : chess.js est déjà chargé en script classique (window.Chess) ---------- */
 plRenderList(); plUpdate();
-(async function boot() {
-  try {
-    const mod = await import('./chess.min.js');
-    window.Chess = mod.Chess;
-  } catch (e) {
-    console.error('Échec du chargement de chess.js :', e);
-    statusEl.textContent = 'Erreur : impossible de charger le moteur chess.js';
-    return;
-  }
+if (typeof Chess === 'undefined') {
+  statusEl.textContent = 'Erreur : impossible de charger le moteur chess.js';
+} else {
   reset();
-})();
+}
 const autoPl = () => plPlay(0);
 document.addEventListener('pointerdown', autoPl, { once: true });
 document.addEventListener('keydown', autoPl, { once: true });
