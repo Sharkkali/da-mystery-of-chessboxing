@@ -769,7 +769,9 @@ function closeNet() {
   }
 })();
 
-reset();
+/* chess.js est chargé en module ESM (exécuté après ce script) : on attend qu'il soit prêt */
+if (window.Chess) { reset(); }
+else { window.addEventListener('chess-ready', () => reset(), { once: true }); }
 plUpdate();
 
 /* auto-launch : « Da Mystery of Chessboxin' » dès la première interaction */
