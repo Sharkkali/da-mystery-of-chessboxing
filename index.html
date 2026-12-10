@@ -5,7 +5,9 @@
 <title>WU CHESS — en ligne</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="sounds/playlist.js"></script>
-<script src="openings.js"></script>
+<script src="openings-lichess.js"></script>
+<script type="module" src="chess-global.js"></script>
+<script src="engine-lichess.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -185,6 +187,8 @@
   <div id="side">
     <div id="status"></div>
     <div id="openingName" style="font-size:12px;color:#8ab4f8;text-align:center;min-height:16px;font-style:italic;"></div>
+    <div id="evalBar" style="font-size:12px;color:#9f9;text-align:center;min-height:16px;font-family:monospace;"></div>
+    <div id="explorerStats" style="font-size:11px;color:#8ab4f8;text-align:center;min-height:14px;font-family:monospace;"></div>
     <div id="netStatus"></div>
     <div class="row">
       <button onclick="toggleMusic()" id="musicBtn">🔊 Musique</button>
@@ -231,6 +235,8 @@ const boardEl = document.getElementById('board');
 const statusEl = document.getElementById('status');
 const movesEl = document.getElementById('moves');
 const netStatusEl = document.getElementById('netStatus');
+evalBarEl = document.getElementById('evalBar');
+explorerEl = document.getElementById('explorerStats');
 
 /* fond en mosaïque : images locales du dossier */
 (function makeBg() {
@@ -320,122 +326,47 @@ let plErr = 0;
 plAudio.addEventListener('error', () => { if (++plErr < PLAYLIST.length) plNext(); });
 plRenderList(); plUpdate();
 
-/* ---------- moteur d'échecs ---------- */
-function initBoard() {
-  const back = ['r','n','b','q','k','b','n','r'];
-  board = [];
-  for (let r = 0; r < 8; r++) {
-    board.push([]);
-    for (let f = 0; f < 8; f++) {
-      if (r === 0) board[r].push({ c:'b', t: back[f] });
-      else if (r === 1) board[r].push({ c:'b', t:'p' });
-      else if (r === 6) board[r].push({ c:'w', t:'p' });
-      else if (r === 7) board[r].push({ c:'w', t: back[f] });
-      else board[r].push(null);
-    }
-  }
-}
+/* ---------- moteur d'échecs (chess.js + Lichess) ---------- */
 const inBounds = (r, f) => r >= 0 && r < 8 && f >= 0 && f < 8;
 const enemy = c => c === 'w' ? 'b' : 'w';
-function findKing(c, b) {
-  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++)
-    if (b[r][f] && b[r][f].c === c && b[r][f].t === 'k') return { r, f };
-  return null;
-}
-function pseudoMoves(r, f, b) {
-  const p = b[r][f]; if (!p) return [];
-  const moves = [];
-  const slide = dirs => {
-    for (const [dr, df] of dirs) {
-      let rr = r + dr, ff = f + df;
-      while (inBounds(rr, ff)) {
-        if (!b[rr][ff]) moves.push({ r: rr, f: ff });
-        else { if (b[rr][ff].c !== p.c) moves.push({ r: rr, f: ff }); break; }
-        rr += dr; ff += df;
-      }
-    }
-  };
-  switch (p.t) {
-    case 'p': {
-      const d = p.c === 'w' ? -1 : 1, start = p.c === 'w' ? 6 : 1;
-      if (inBounds(r + d, f) && !b[r + d][f]) {
-        moves.push({ r: r + d, f });
-        if (r === start && !b[r + 2 * d][f]) moves.push({ r: r + 2 * d, f });
-      }
-      for (const df of [-1, 1]) {
-        const rr = r + d, ff = f + df;
-        if (inBounds(rr, ff) && b[rr][ff] && b[rr][ff].c !== p.c) moves.push({ r: rr, f: ff });
-      }
-      break;
-    }
-    case 'n':
-      for (const [dr, df] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-        const rr = r + dr, ff = f + df;
-        if (inBounds(rr, ff) && (!b[rr][ff] || b[rr][ff].c !== p.c)) moves.push({ r: rr, f: ff });
-      }
-      break;
-    case 'b': slide([[-1,-1],[-1,1],[1,-1],[1,1]]); break;
-    case 'r': slide([[-1,0],[1,0],[0,-1],[0,1]]); break;
-    case 'q': slide([[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]); break;
-    case 'k':
-      for (let dr = -1; dr <= 1; dr++) for (let df = -1; df <= 1; df++) {
-        if (!dr && !df) continue;
-        const rr = r + dr, ff = f + df;
-        if (inBounds(rr, ff) && (!b[rr][ff] || b[rr][ff].c !== p.c)) moves.push({ r: rr, f: ff });
-      }
-      break;
-  }
-  return moves;
-}
-function isInCheck(c, b) {
-  const k = findKing(c, b); if (!k) return false;
-  const e = enemy(c);
-  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
-    const p = b[r][f];
-    if (p && p.c === e && pseudoMoves(r, f, b).some(m => m.r === k.r && m.f === k.f)) return true;
-  }
-  return false;
+function initBoard() {
+  engineInit();
+  board = engineBoard();
+  turn = engineTurn();
 }
 function legalMoves(r, f) {
   const p = board[r][f]; if (!p) return [];
-  return pseudoMoves(r, f, board).filter(m => {
-    const nb = board.map(row => row.map(c => c ? { ...c } : null));
-    nb[m.r][m.f] = nb[r][f]; nb[r][f] = null;
-    return !isInCheck(p.c, nb);
-  });
+  return engineLegalMoves(r, f).map(m => ({ r: m.to.r, f: m.to.f }));
 }
 function allLegalMoves(c) {
-  const res = [];
-  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++)
-    if (board[r][f] && board[r][f].c === c)
-      for (const m of legalMoves(r, f)) res.push({ from: { r, f }, to: m });
-  return res;
+  return engineAllLegalMoves(c);
 }
-function algebraic(m, piece, captured) {
-  const files = 'abcdefgh';
-  const p = piece.t.toUpperCase() === 'P' ? '' : piece.t.toUpperCase();
-  const cap = captured ? 'x' : '';
-  return p + cap + ' ' + files[m.from.f] + (8 - m.from.r) + '-' + files[m.to.f] + (8 - m.to.r);
+function isInCheck(c, b) {
+  if (!CHESS) return false;
+  return CHESS.inCheck() && engineTurn() === c;
 }
 function applyMove(m, remote = false) {
-  const piece = board[m.from.r][m.from.f];
-  const captured = board[m.to.r][m.to.f];
-  board[m.to.r][m.to.f] = piece;
-  board[m.from.r][m.from.f] = null;
-  if (piece.t === 'p' && (m.to.r === 0 || m.to.r === 7)) piece.t = 'q';
-  lastMove = m;
-  history.push(algebraic(m, piece, captured));
-  turn = enemy(turn);
+  const result = engineApplyMove(m);
+  if (!result) return; // coup illégal
+  const captured = result.captured;
+  lastMove = { from: parseSq(result.from), to: parseSq(result.to) };
+  history.push(result.san);
+  board = engineBoard();
+  turn = engineTurn();
   selected = null; legalCache = [];
   if (!remote && online && conn && conn.open) conn.send({ t: 'move', m });
   render();
-  const moves = allLegalMoves(turn);
-  const check = isInCheck(turn, board);
-  if (moves.length === 0) {
+  const check = engineIsCheck();
+  const over = engineIsGameOver();
+  if (over) {
     gameOver = true;
-    const msg = check ? 'ÉCHEC ET MAT' : 'PAT';
-    setStatus(msg + ' — ' + (turn === 'w' ? 'Noirs' : 'Blancs') + (check ? ' gagnent !' : ' : match nul'));
-    if (check) { sfx('end'); showOverlay(msg + '\n' + (turn === 'w' ? 'Les Noirs gagnent !' : 'Les Blancs gagnent !')); }
+    let msg;
+    if (engineIsCheckmate()) msg = 'ÉCHEC ET MAT';
+    else if (engineIsStalemate()) msg = 'PAT';
+    else msg = 'NULLE';
+    const winner = turn === 'w' ? 'Noirs' : 'Blancs';
+    setStatus(msg + ' — ' + (engineIsCheckmate() ? winner + ' gagnent !' : 'match nul'));
+    if (engineIsCheckmate()) { sfx('end'); showOverlay(msg + '\n' + (turn === 'w' ? 'Les Noirs gagnent !' : 'Les Blancs gagnent !')); }
     else showOverlay('PAT\nMatch nul');
   } else {
     setStatus('Trait aux ' + (turn === 'w' ? 'Blancs' : 'Noirs') + (check ? ' — ÉCHEC !' : ''));
@@ -444,14 +375,41 @@ function applyMove(m, remote = false) {
   }
   if (!remote) sfx(captured ? 'capture' : 'move');
   updateOpeningName();
+  refreshEvalAndExplorer();
 }
 function updateOpeningName() {
   const el = document.getElementById('openingName');
   if (!el) return;
-  if (history.length === 0) { el.textContent = ''; return; }
-  const op = findOpening(history);
+  const h = engineHistory();
+  if (h.length === 0) { el.textContent = ''; return; }
+  const op = findOpeningLichess(h);
   if (op) el.textContent = '📖 ' + op.e + ' — ' + op.n;
   else el.textContent = '📖 Position libre';
+}
+
+/* ---------- Cloud Eval + Opening Explorer (Lichess) ---------- */
+let evalBarEl = null, explorerEl = null;
+async function refreshEvalAndExplorer() {
+  const fen = engineFen();
+  if (!fen) return;
+  // Cloud eval
+  const ev = await cloudEval(fen);
+  if (ev && evalBarEl) {
+    const score = ev.mate !== undefined && ev.mate !== null ? (ev.mate > 0 ? 'M' + ev.mate : '-M' + (-ev.mate)) : (ev.cp / 100).toFixed(1);
+    evalBarEl.textContent = '🤖 Stockfish ' + score + ' (profondeur ' + ev.depth + ')';
+    evalBarEl.style.color = ev.mate !== null && ev.mate !== undefined ? '#e05555' : '#9f9';
+  }
+  // Opening explorer
+  const ex = await openingExplorer(fen);
+  if (ex && ex.moves && explorerEl) {
+    const total = ex.moves.reduce((s, m) => s + m.games, 0);
+    const top = ex.moves.slice(0, 5).map(m => {
+      const pct = total ? Math.round(m.games / total * 100) : 0;
+      const w = m.white + m.draws + m.black ? Math.round(m.white / (m.white + m.draws + m.black) * 100) : 0;
+      return m.san + ' (' + pct + '% · win ' + w + '%)';
+    }).join('  ');
+    explorerEl.textContent = '📊 ' + top;
+  }
 }
 function setStatus(s) { statusEl.textContent = s; }
 function showOverlay(txt) {
@@ -480,62 +438,73 @@ const PST = {
       -10,-20,-20,-20,-20,-20,-20,-10, -20,-30,-30,-40,-40,-30,-30,-20,
       -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30]
 };
-function evaluate(b) {
+/* Profondeur de recherche selon le niveau choisi */
+const IA_DEPTH = { 1: 1, 2: 2, 3: 3, 4: 4 };
+function aiMove() {
+  if (gameOver || !CHESS) return;
+  const depth = IA_DEPTH[iaLevel] || 2;
+  const moves = CHESS.moves({ verbose: true });
+  if (!moves.length) return;
+  let best = -Infinity, bestMoves = [];
+  for (const m of moves) {
+    CHESS.move(m);
+    let s = minimaxChess(depth - 1, -Infinity, Infinity, true);
+    CHESS.undo();
+    /* Niveau facile : un peu d'aléatoire pour affaiblir l'IA */
+    if (iaLevel === 1) s += (Math.random() - 0.5) * 40;
+    if (s > best) { best = s; bestMoves = [m]; } else if (s === best) bestMoves.push(m);
+  }
+  if (bestMoves.length) {
+    const chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    applyMove({ from: parseSq(chosen.from), to: parseSq(chosen.to), promotion: chosen.promotion });
+  }
+}
+/* minimax sur l'instance chess.js (coups légaux gérés par la lib) */
+function minimaxChess(depth, alpha, beta, maximizing) {
+  if (depth === 0 || CHESS.isGameOver()) return evaluateBoard();
+  const moves = CHESS.moves({ verbose: true });
+  if (maximizing) {
+    let best = -Infinity;
+    for (const m of moves) {
+      CHESS.move(m);
+      best = Math.max(best, minimaxChess(depth - 1, alpha, beta, false));
+      CHESS.undo();
+      alpha = Math.max(alpha, best);
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+  let best = Infinity;
+  for (const m of moves) {
+    CHESS.move(m);
+    best = Math.min(best, minimaxChess(depth - 1, alpha, beta, true));
+    CHESS.undo();
+    beta = Math.min(beta, best);
+    if (beta <= alpha) break;
+  }
+  return best;
+}
+function evaluateBoard() {
+  if (!CHESS) return 0;
+  if (CHESS.isCheckmate()) return CHESS.turn() === 'w' ? -99999 : 99999;
+  if (CHESS.isDraw() || CHESS.isStalemate()) return 0;
   let s = 0;
+  const b = CHESS.board();
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
     const p = b[r][f];
     if (p) {
       const idx = r * 8 + f;
-      const pst = p.c === 'w' ? PST[p.t][idx] : -PST[p.t][63 - idx];
-      s += (p.c === 'w' ? 1 : -1) * (VAL[p.t] * 10 + pst);
+      const pst = p.color === 'w' ? PST[p.type][idx] : -PST[p.type][63 - idx];
+      s += (p.color === 'w' ? 1 : -1) * (VAL[p.type] * 10 + pst);
     }
   }
   return s;
-}
-/* Profondeur de recherche selon le niveau choisi */
-const IA_DEPTH = { 1: 1, 2: 2, 3: 3, 4: 4 };
-function minimax(b, depth, alpha, beta, maximizing) {
-  if (depth === 0) return evaluate(b);
-  const c = maximizing ? 'w' : 'b';
-  const moves = [];
-  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++)
-    if (b[r][f] && b[r][f].c === c)
-      for (const m of pseudoMoves(r, f, b)) {
-        const nb = b.map(row => row.map(x => x ? { ...x } : null));
-        nb[m.r][m.f] = nb[r][f]; nb[r][f] = null;
-        if (!isInCheck(c, nb)) moves.push({ to: m, nb });
-      }
-  if (!moves.length) return isInCheck(c, b) ? (maximizing ? -99999 - depth : 99999 + depth) : 0;
-  if (maximizing) {
-    let best = -Infinity;
-    for (const m of moves) { best = Math.max(best, minimax(m.nb, depth - 1, alpha, beta, false)); alpha = Math.max(alpha, best); if (beta <= alpha) break; }
-    return best;
-  }
-  let best = Infinity;
-  for (const m of moves) { best = Math.min(best, minimax(m.nb, depth - 1, alpha, beta, true)); beta = Math.min(beta, best); if (beta <= alpha) break; }
-  return best;
-}
-function aiMove() {
-  if (gameOver) return;
-  const depth = IA_DEPTH[iaLevel] || 2;
-  const moves = allLegalMoves('b');
-  if (!moves.length) return;
-  let best = -Infinity, bestMoves = [];
-  for (const m of moves) {
-    const nb = board.map(row => row.map(x => x ? { ...x } : null));
-    nb[m.to.r][m.to.f] = nb[m.from.r][m.from.f]; nb[m.from.r][m.from.f] = null;
-    let s = minimax(nb, depth - 1, -Infinity, Infinity, true);
-    /* Niveau facile : ajouter un peu d'aléatoire pour weaken l'IA */
-    if (iaLevel === 1) s += (Math.random() - 0.5) * 40;
-    if (s > best) { best = s; bestMoves = [m]; } else if (s === best) bestMoves.push(m);
-  }
-  if (bestMoves.length) applyMove(bestMoves[Math.floor(Math.random() * bestMoves.length)]);
 }
 
 /* ---------- rendu ---------- */
 function render() {
   boardEl.innerHTML = '';
-  const checkPos = !gameOver && isInCheck(turn, board) ? findKing(turn, board) : null;
+  const checkPos = !gameOver && engineIsCheck() && engineTurn() === turn ? engineKingSquare(turn) : null;
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
     const sq = document.createElement('div');
     sq.className = 'sq ' + ((r + f) % 2 ? 'dark' : 'light');
@@ -593,14 +562,17 @@ function onClick(r, f) {
 /* ---------- parties ---------- */
 function reset() {
   initBoard();
-  turn = 'w'; selected = null; legalCache = []; lastMove = null;
+  selected = null; legalCache = []; lastMove = null;
   history = []; gameOver = false;
   movesEl.innerHTML = '';
   const opEl = document.getElementById('openingName');
   if (opEl) opEl.textContent = '';
+  if (evalBarEl) evalBarEl.textContent = '';
+  if (explorerEl) explorerEl.textContent = '';
   hideOverlay();
   render();
   setStatus('Trait aux Blancs');
+  refreshEvalAndExplorer();
   if (online && conn && conn.open && mode === 'host') conn.send({ t: 'reset' });
 }
 function toggleIA() {
@@ -748,8 +720,9 @@ function setupConn() {
       if (m.from && m.to && inBounds(m.from.r, m.from.f) && inBounds(m.to.r, m.to.f) && board[m.from.r][m.from.f])
         applyMove({ from: m.from, to: m.to }, true);
     } else if (d.t === 'reset') {
-      initBoard(); turn = 'w'; selected = null; legalCache = []; lastMove = null;
+      initBoard(); selected = null; legalCache = []; lastMove = null;
       history = []; gameOver = false; hideOverlay(); render(); setStatus('Trait aux Blancs');
+      updateOpeningName(); refreshEvalAndExplorer();
     } else if (d.t === 'chat' && d.msg) {
       addChatMsg(d.msg, false);
     }

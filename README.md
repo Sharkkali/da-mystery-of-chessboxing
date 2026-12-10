@@ -14,7 +14,10 @@ Un jeu d'échecs en ligne avec l'ambiance **Wu-Tang Clan** — « Da Mystery of 
   - 💀 **Expert** (profondeur 4)
 - **🌐 Partie en ligne** — héberge ou rejoins avec un code à 6 caractères, partageable par lien/WhatsApp
 - **💬 Chat intégré** — discute avec ton adversaire pendant la partie en ligne
-- **📖 Détection d'ouvertures** — le nom de l'ouverture ECO s'affiche en temps réel (500 ouvertures, source [Maahi420/chess-openings-data](https://github.com/Maahi420/chess-openings-data), CC-BY 4.0)
+- **📖 Détection d'ouvertures Lichess** — le nom de l'ouverture ECO s'affiche en temps réel (**3 865 ouvertures**, source officielle [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), release 2026.10.28)
+- **🤖 Évaluation Stockfish en direct** — barre d'évaluation via l'API Cloud Eval de Lichess (418M+ positions évaluées)
+- **📊 Stats des coups** — Opening Explorer Lichess (winrate des coups des vrais joueurs)
+- **♟️ Règles complètes** — moteur [chess.js](https://github.com/jhlywa/chess.js) : roque, en passant, promotion, échec/mat/pat détectés automatiquement
 - **📼 Playlist Wu-Tang Clan** — l'intégrale servie depuis les releases GitHub
 - **🔊 Effets sonores** — coups, captures, échec, mat générés en Web Audio
 
